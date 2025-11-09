@@ -1,4 +1,4 @@
-# Linux Voice Typing Application
+# Linux Voice Typing Application: Design / Project Notes
 
 A system-level speech-to-text application for Linux with OS-level integration, designed for Wayland environments.
 
