@@ -1,0 +1,121 @@
+The purpose of this repository is to gather together a few notes regarding speech-to-text on Linux, because it's something I've been kind of looking into for about a year now, I would say, and it's something that .... if there's one thing in my side projects, technology-related side projects, that I really want to sort of get to the finish line, it would actually be developing this app, whether vibe-coding it, hacking at it, whatever it takes really to make this work, because it's coming from a personal need, and I think it would really be tremendously beneficial. 
+
+And just some notes, again, because I've noticed with working with AI tools for a year now, every day, really, that the more context you can provide, I feel the better, because you can always remove irrelevant context.
+
+But when you start with a good bank of it (context), describing what you've tried, what hasn't worked, what you're trying to do ...you can just kind of filter that gradually into a development spec - spec-led development, as it's being called. When you do that, I've noticed that the results are very, very superior, because the agent going into the task knows exactly what it is that you've tried, what you're looking for, etc. So that's really my rationale here.
+
+I'm documenting that here because I'm a believer (in documentation) and as creating a sort of repository of context for actually trying my next attempt at this. S
+
+o, speech-to-text is brilliant. Whisper, I found to be very, very good. 
+
+I am trying to create a fine-tune of Whisper currently. It's been kind of a backburner thing I've wanted to do for a year. I gathered up some training data last week and then ran into challenges with doing the fine-tuning of Whisper, but it's not a top priority. 
+
+This (creating an app) is much more important!
+
+But the connection between these two thoughts or notes is that, I guess, down the line, if I ever do succeed in getting the fine-tune done, it would be nice to be able to actually use that for local or probably cloud inference. 
+
+My overall philosophy and approach to speech-to-text is I that I prefer to do it in the cloud.#
+
+I have used it locally (STT) and I like the cost savings. I like the idea of the data being on your computer. But perhaps because I have an AMD GPU, I just haven't been able to get the same performance and I don't regard the cost of speech-to-text transcription in the cloud ..... I think it's actually very reasonably priced for how useful it is. I don't say that about everything in AI, but I think that, relatively speaking, the mini models for transcription especially are a good deal and I don't see it as a priority to avoid that cost.  I would rather invest my time in getting the solution actually working. 
+
+So when I think about what type of STT would be useful, what I'm looking to do is create a tool that does text entry at the operating system level. 
+
+As I use Wayland, what I've seen in tools I was checking out last night that ydotool is the go-to virtual keyboard for Wayland. I hope that support will get better for virtual keyboards into Wayland, I know that it's got security issues, but anything other than OS level is not ideal (in my view)  and I think that that's where everything will eventually go because you'll find if you use a Chrome extension for speech-to-text, that's wonderful, but then you want to work in your IDE and in the IDE VS code it'll work in the main entry, not in the sidebar.
+
+The other deficit of using speech-to-text at the application level is that if you build up over time personal dictionary and corrections and rules you don't want to have to replicate that or pay for five different subscriptions to get your STT where you want it to be. You want to just have one thing on your computer I think so that's really the that's the gold standard that I would like to get to. 
+
+And what I want primarily I would say is near synchronous typing. And I'll describe exactly what I mean by that.
+
+So real-time speech-to-text in which as you speak words come up on the screen is fine. And having tried out a bunch of these tools there's a couple of things that I've seen that I like. So one is kind of a little bit of a laggy STT in which maybe every 15 or 30 seconds the transcription will run and will transcribe what you've written. 
+
+Now to me a 15 second lag ..... I actually prefer the lag (to immediate real time typing). Watching what you speak being typed out in real time is a little bit jarring. 
+
+The other more significant reason I think is that something I've experimented with a lot over these various POCs and implementation attempts is a post-processing of speech or text by which you take a transcription.
+
+And there's two discrete processes that I think are valuable which are occurring.
+
+Number one is personal dictionary replacement.
+
+So my name for example is Daniel Rosehill.There aren't a ton of Rosehills in the world! So without correction almost invariably whatever I use will do like Roshill etc.
+
+So I have my surname in the personal dictionary and every time if I want to say "send an email to blah blah subject line regards Daniel Rosehill" and once I've created that substitution then it holds.
+
+A second useful feature is what I call text cleanup.
+
+Text cleanup is what I've implemented to date ....  in fact everything changes so quickly in AI that the stuff I did six months ago is now kind of dinosaur era stuff ... but I initially did STT then LLM (for post-processing).
+
+So I would use Whisper and then send that to let's say Gemini. Actually you could use a fairly cheap model because it was pretty pure LLM work (reformatting text). The system prompt was like "this is really scrappy text that someone spoke add punctuation add paragraph spaces and just make it slightly less hard to read!" 
+
+And that worked really really well. It wasn't a very complex prompt so you'd send that up to GPT 3.5 let's say and it would return it down (reformatted) in a few seconds. And in my prototypes that whole process was just kind of a transcribe and optimize button so that the user .... if I ever showed it to a friend they don't want to know about APIs and stages so keeping it simple ... so I had a "transcribe" and a "transcribe and optimize" button. One was just STT the other was both.
+
+With Gemini bringing their multimodal support for audio it actually is very exciting from my perspective because it means that we can now put this into one workflow. We can send a system prompt to Gemini saying "you're going to get audio, it's recorded by a user and you're going to find some errors, you're going to find out some ums and pause words transcribe it but also make it better." 
+
+So that prompt that Gemini has allowed ... and maybe Gemini is actually what I want to use for this. Talking about APIs and Whisper  is kind of just the gold standard. It's good and it works. But that (single process support) is to my mind a significant disadvantage having to ... if I were using one cloud API um I would just like to get it all done in one ..... like I'd like to get the text cleaned up and that goes on my clipboard as opposed to the multi-part process and different settings. 
+
+The only issue is I don't think you can do that on Whisper. Other tools I've used like Assembly, Speechmatics - they're all great. Deepgram - they're all great. But I think that's what would really shine for this would be that kind of dual processing capability. If that means integrating Gemini, I'd have to look at the API costs to see how much more expensive using Gemini would be versus Whisper where I know it's reliably affordable.
+
+There's an argument against this which is that my experience in AI, and I think everyone's experience, is that it's often better to just break tasks out into chunks where possible. So in this case the chunks are: the first run is STT, the second run is cleanup. And that gives you a bit more flexibility as well in the sense that if you want to change the cleanup logic a bit you can do so. Whereas if it's all kind of bundled together... well I guess you could do so as well. It's an architectural decision more than anything.
+
+So in terms of the stuff that I do voice type - I would say a huge amount of it. In fact, how I got into voice typing was AI stuff, AI projects where I discovered that voice typing was a very efficient way of writing out long information much quicker than you could type and getting a lot of context into AI workflow.
+
+So that remains probably the most immediate use. But over time, I mean I love actually writing blogs with my voice - blog outlines, drafting emails. I'm just thinking if I was writing an email now to colleagues, I could literally go to Gmail and I could turn on, let's say this worked perfectly right, I can type in the screen "Hi X blah blah blah" OR I could say "I'd like to write an email to these people and I'd like to convey the following..." I think I would actually prefer the latter which is prompt-based, prompt-based writing essentially.
+
+So as I record this I am thinking that there's a lot of divergent approaches to STT and how we can integrate speech-to-text. And to try to make the process of getting a spec out of this voice note a bit easier, let me say that I think the initial implementation would be: voice typing keyboard entry and then lightweight transcript cleanup however that can be done.
+
+I'd have to look at various chunking sizes to see how they felt from a UI perspective - as in a 15 second lag, a 30 second lag. I would think 15 seconds is probably good in the sense that it kind of situates you in the text that you're dictating. And from a chunking perspective as well, I guess it's maybe a more manageable chunk. And it really depends I guess on the speed of cloud inference.
+
+Locally as well, you know, is it even possible using let's say Whisper Base? Now I've had the best results I think with... no I was trying today in Speech Notes and on a benchmark I got the best results from an accuracy standpoint, although those results are probably... today's test was probably not the best example because I had poor audio settings. But Base I think in my benchmark actually got the best sort of, let's say quality over time - had the best quality over time profile. In other words it was quick and it got a reasonable...
+
+What I used today was Turbo... sorry, Large. Whisper.cpp Large Turbo. And I had to go to Large - I tried out Base, Medium, Small, blah blah. I had to go all the way up to Large to really find that yeah, this is good enough that I could actually use it. So I think in the local implementation it would probably be Large.
+
+And the other thing is, for my own prototyping, I have an AMD GPU. Never expected to get into all this AI stuff and my dear computer guy who did a terrific job building my computer... it was probably a budget recall. I imagined that NVIDIA was just way more expensive for what I needed. So I have an AMD GPU and I have ROCm and it's trickier to get stuff to work on this hardware for sure. But that would probably be the objective for my implementation.
+
+Oh and I like to use F13 because it's not on most keyboards and I've mapped F13 (as it's a recognized key code) onto a little button. And the usage I like is: tap to start, tap to stop. So tap to open up the microphone feed, tap to stop the capture. And a little beep sound is good so you know it's working. And probably from a UI standpoint it makes, of course it makes more sense to have a different start and different stop beep - slightly different tone, whatever. Maybe the start one is more chirpy, the stop one is a little bit boom. I don't know, figure that out.
+
+But I think that would be the UI there. And these STT tools - this one would be something I'd really want to be able to use all day every day. So GUI that compacts into the little system tray. You can quit it from there, but by default it exits out there. My general UI philosophy is: don't show, make some decisions, executive decisions about functionality. And I think the default behavior should just be that the GUI docks to the system tray icon and if you want to persistently close it you do it from there. You don't need to even give that as an option.
+
+In terms of persistent storage, the OpenAI API key or whatever API we're using - that needs to be stored securely in local storage persistently, such that the user can update their API key if it changes.
+
+The other thing in these tools that's very important is microphone selection. And you don't want to waste time selecting if you've a few microphones set up. So I like as a feature that it remembers your last microphone choice and if that's available, that's the default.
+
+Something I think is best kept as a sort of extra feature in the UI is to test the sound levels. Because it's very, very easy to mess them up and then spend a whole bunch of time trying to transcribe and say "oh it's not working, it's Whisper" and then it's actually just your mic levels aren't up.
+
+Again for my own neuro UI preferences, I don't like to have a volume meter always on display - I find that distracting. So I think it's a nice little extra tool where you go like "View > Check Level" and you'll see a decibel meter and you can very, very quickly that way diagnose either if your mic is clipping or if you're not getting enough signal and fix your audio sources.
+
+At the more advanced level, some kind of, you know it's not even that advanced I guess, logic saying "your mic levels are great" or "you're clipping a bit" or... and then maybe, you know, like a little button like saying "you're clipping" and a suggested action: "reduce microphone volume 20%". That would be pretty useful.
+
+And the other thing is VAD - Voice Activity Detection - and background noise removal. Now background noise removal in my use case where I have sometimes a crying little person, little man in the background... I found it generally quite good out of the box at that. And I don't think there are... stuff like Deepnet work very, very well.
+
+I think I'm just noting, I'm trying to get all my thoughts about the evolution of an app here. But I don't think these are things for first implementation. VAD as well, I don't personally find... I don't actually like it. I find it like a bit intrusive, the concept of an always-on microphone feed.
+
+Wake words in this context - not really, not a fan. And I'm building something for myself so these are reflective of all my own UI choices. I love this little USB hardware button I bought. It's so simple - you just literally hit it, hit it to stop, and that's good enough for me. And I don't have to worry about sort of me saying something that's not a dictation, starting it, having to stop it. So I find it cleaner just to have a control interface like that.
+
+I think that pretty much covers this. I speak in English, occasionally do write emails in Hebrew. But actually I do that a few times a day I guess, but for the moment for the prototype let's just work in English and then if that works we can look at implementing other languages. And that's really everything I think about this.
+
+Android is another ball, another operating system. And the one thing that was helpful, certainly, is that personal dictionary - the weird words that we... especially technical words I might use a lot like Docker, GitHub, Hugging Face... that populating that dictionary is very important. I don't know how that's actually implemented under the hood typically.
+
+And what's useful about these dictionaries, or what's important as a feature, is the ability to export that list so that you can sort of either replicate on another environment or even maybe version control it in GitHub. Because when I was using another tool like this for the first while I was building up quite a list over time and it does make a difference.
+
+But I do wonder from an inference perspective, it seems challenging that every inference of speech-to-text... I'm wary of suggesting too many things like "let's add VAD and let's add background noise removal, let's add personal dictionary" because I'm cognizant of the fact that adding all these little elements is going to pose a... collectively you're asking a lot from a model, especially a local model, to do all of those things well.
+
+The ones that make the biggest difference for me besides of course accuracy of transcription would actually probably be punctuation and paragraph spacing. Which strangely enough, and that's in my basic text remediation prompt, is "add paragraphs". Because if you can do that and get the punctuation, you can get something that's almost ready to send an email and you just fix up a couple of typos if there are those - and of course ideally there's none or mistranscriptions - and you hit send. So that makes a big difference.
+
+Coming back to fine-tune, finally - down the road, if I could deploy my own fine-tune, have it locally available and use it in the tool, that would be amazing. That would be super, super cool. But for now, at the moment I'm focusing on stock Whispers - I don't have that ready yet.
+
+And in a separate repository - I think I never got around to actually documenting those notes. I tend to kind of do it before I have stuff to do for the day and sometimes I just create the repos and don't end up actually jotting down the thoughts I had in my head.
+
+But what I was... so I'm doing this voice typing business around about a year. It was Thanksgiving last year that I sort of got into it, explored Whisper. And what I've come to realize - I was so quickly impressed by it and actually really amazed by it that I, you know, I kind of equipped myself, let's say, with the basics. As I do a little bit more than the basics, I got some headsets and I got a few microphones for my phone, for my desktop. I then tried to play around with pre-processing audio streams - like doing a little bit of, let's say, background noise cancellation, optimizing the signal for voice.
+
+And what I was intending to share in that repository was what kind of notes I would give to, if a friend was looking to get into STT - which sounds like almost like something very different! If a friend was trying to get into it (I have a couple of friends actually who are really interested in exploring Whisper) my sort of high-level feedback or advice would be: it's not really one component, it's like a multiple of them.
+
+So you have to speak clearly - and I'm doing a very bad job at that today! But if I was trying to make sure that this transcription was as accurate as possible, I would probably speak in a bit more precise of a manner. And I would certainly have drunk a generous glass of water before beginning this transcription.
+
+So there's kind of learning clear speech. And there is of course the microphone - and different microphones for different situations. Like the microphone you'd want to use remotely on a street might not be the same as the one in your studio.
+
+Pre-processing I think has a role in making sure that the audio stream - which is real-time stuff like real-time background noise removal - the model is good but it's not...
+
+And then you've got the post-processing the transcription.
+
+And what I've seen is that the best results occur when you get all of these things right. So it's not really any of these - in terms of getting speech-to-text as good as it can be, as transformative as it can be - it's not necessarily the most fantastic cutting-edge model that just came out and it's got unparalleled accuracy. The rest of it - it's all of these things, giving attention to each individual component. And then the chain or the stack really gets you great results.
+
+So that's pretty much all my thoughts at the moment on this topic. And I will transcribe this fittingly as it's a repository about voice typing. And hopefully get to some kind of a viable prototype for my own use very soon. And if it's of use to others, if I think it's good enough to share openly, I will do.
